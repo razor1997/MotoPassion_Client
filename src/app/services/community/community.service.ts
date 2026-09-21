@@ -25,4 +25,31 @@ export class CommunityService {
       `${environment.urlAddress}/users/user-profile/${id}`
     );
   }
+    followUser(
+      followerId: string,
+      followedId: string
+    ): Observable<void> {
+      return this.https.post<void>(
+        `${environment.urlAddress}/follows/${followedId}?followerId=${followerId}`,
+        {}
+      );
+    }
+
+    unfollowUser(
+      followerId: string,
+      followedId: string
+    ): Observable<void> {
+      return this.https.delete<void>(
+        `${environment.urlAddress}/follows/${followedId}?followerId=${followerId}`
+      );
+    }
+
+    isFollowing(
+      followerId: string,
+      followedId: string
+    ): Observable<boolean> {
+      return this.https.get<boolean>(
+        `${environment.urlAddress}/follows/${followedId}/status?followerId=${followerId}`
+      );
+    }
 }

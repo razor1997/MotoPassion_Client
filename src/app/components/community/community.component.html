@@ -1,14 +1,24 @@
 <div class="community">
-
-  <h2>Użytkownicy społeczności</h2>
-
   <div *ngIf="loading">Ładowanie...</div>
 
   <div *ngIf="!loading && users.length === 0">
     Brak użytkowników do wyświetlenia.
   </div>
+
+  <app-community-filters
+    [carModels]="carModels"
+    (filtersChange)="onFiltersApplied($event)">
+  </app-community-filters>
   <div class="user-cards">
-    <app-user-card *ngFor="let user of users" [user]="user"></app-user-card>
+    <app-user-card
+      *ngFor="let user of filteredUsers"
+      [user]="user"
+      [currentUserId]="currentUserId">
+    </app-user-card>
+  </div>
+  <div
+    *ngIf="!loading && users.length > 0 && filteredUsers.length === 0">
+    Nie znaleziono użytkowników pasujących do filtrów.
   </div>
 
 </div>
