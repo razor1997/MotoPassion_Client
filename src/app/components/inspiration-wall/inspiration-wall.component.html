@@ -1,6 +1,31 @@
 <div class="wall-container">
-  <app-inpiration-wall-post
-    *ngFor="let post of posts"
-    [post]="post">
-  </app-inpiration-wall-post>
+  <nav class="inspiration-tabs" aria-label="Widok inspiracji">
+    <button
+      type="button"
+      class="inspiration-tab"
+      [class.active]="activeTab === 'following'"
+      (click)="setActiveTab('following')">
+      Obserwowani
+    </button>
+
+    <button
+      type="button"
+      class="inspiration-tab"
+      [class.active]="activeTab === 'discover'"
+      (click)="setActiveTab('discover')">
+      Odkrywaj
+    </button>
+  </nav>
+  <section *ngIf="activeTab === 'following'">
+
+    <!-- tutaj później lista followingPosts -->
+  </section>
+
+  <section *ngIf="activeTab === 'discover'">
+
+    <app-inpiration-wall-post
+      *ngFor="let post of posts"
+      [post]="post">
+    </app-inpiration-wall-post>
+  </section>
 </div>
