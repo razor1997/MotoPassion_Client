@@ -1,9 +1,14 @@
 <div class="wall-container">
-  <nav class="inspiration-tabs" aria-label="Widok inspiracji">
+  <nav
+    class="inspiration-tabs"
+    aria-label="Widok inspiracji"
+    role="tablist">
+
     <button
       type="button"
       class="inspiration-tab"
       [class.active]="activeTab === 'following'"
+      [attr.aria-selected]="activeTab === 'following'"
       (click)="setActiveTab('following')">
       Obserwowani
     </button>
@@ -12,20 +17,55 @@
       type="button"
       class="inspiration-tab"
       [class.active]="activeTab === 'discover'"
+      [attr.aria-selected]="activeTab === 'discover'"
       (click)="setActiveTab('discover')">
       Odkrywaj
     </button>
   </nav>
-  <section *ngIf="activeTab === 'following'">
 
-    <!-- tutaj później lista followingPosts -->
-  </section>
+  <main>
+    <section
+      *ngIf="activeTab === 'following'"
+      class="wall-section">
 
-  <section *ngIf="activeTab === 'discover'">
+      <div
+        *ngIf="followingPosts.length === 0"
+        class="empty-following">
 
-    <app-inpiration-wall-post
-      *ngFor="let post of posts"
-      [post]="post">
-    </app-inpiration-wall-post>
-  </section>
+        <h3>Nie obserwujesz jeszcze nikogo</h3>
+
+        <p>
+          Przejdź do zakładki „Odkrywaj”, znajdź ciekawych użytkowników
+          i obserwuj ich, aby zobaczyć ich publikacje tutaj.
+        </p>
+
+        <button
+          type="button"
+          class="empty-following__button"
+          (click)="setActiveTab('discover')">
+          Przejdź do odkrywania
+        </button>
+      </div>
+
+      <app-inpiration-wall-post
+        *ngFor="let post of followingPosts"
+        [post]="post">
+      </app-inpiration-wall-post>
+    </section>
+
+    <section
+      *ngIf="activeTab === 'discover'"
+      class="wall-section">
+      <div
+        *ngIf="posts.length === 0"
+        class="empty-message">
+        Brak inspiracji do wyświetlenia.
+      </div>
+
+      <app-inpiration-wall-post
+        *ngFor="let post of posts"
+        [post]="post">
+      </app-inpiration-wall-post>
+    </section>
+  </main>
 </div>

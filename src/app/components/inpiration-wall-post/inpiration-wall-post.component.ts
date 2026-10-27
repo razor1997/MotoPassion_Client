@@ -12,7 +12,6 @@ import { CommunityPost } from '../../model/community-post';
 })
 export class InpirationWallPostComponent {
   @Input() post!: CommunityPost;
-
   constructor(private router: Router) {}
 
   openDetails(): void {
@@ -25,4 +24,16 @@ export class InpirationWallPostComponent {
     const { lat, lng } = this.post.location;
     window.open(`https://maps.google.com/?q=${lat},${lng}`, '_blank');
   }
+  openVehicle(event: Event): void {
+    event.stopPropagation();
+
+    if (!this.post.vehicleId)
+      return;
+
+    this.router.navigate([
+      '/vehicles/preview',
+      this.post.vehicleId
+    ]);
+  }
+
 }

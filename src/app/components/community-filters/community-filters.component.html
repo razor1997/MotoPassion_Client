@@ -1,0 +1,43 @@
+<div class="community-filters">
+  <div class="form-row form-row--search">
+    <label for="searchCommunity">Szukaj osoby lub auta</label>
+
+    <input
+      id="searchCommunity"
+      type="text"
+      [(ngModel)]="searchText"
+      placeholder="Imię, nazwisko, login lub model auta">
+  </div>
+
+  <div class="form-row">
+    <label for="carFilter">Model pojazdu</label>
+
+    <select
+      id="carFilter"
+      [(ngModel)]="selectedCarModel">
+
+      <option [ngValue]="''">
+        Wszystkie pojazdy
+      </option>
+
+      <option
+        *ngFor="let model of carModels"
+        [ngValue]="model">
+        {{ model }}
+      </option>
+    </select>
+  </div>
+
+  <div class="filter">
+    <button type="button" (click)="applyFilters()">
+      Filtruj
+    </button>
+
+    <button
+      type="button"
+      class="ghost"
+      (click)="clearFilters()">
+      Wyczyść filtry
+    </button>
+  </div>
+</div>

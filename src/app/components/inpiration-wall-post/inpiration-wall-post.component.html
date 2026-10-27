@@ -18,4 +18,22 @@
   <div *ngIf="post.location" class="location" (click)="navigateToLocation(); $event.stopPropagation()">
     {{ post.location.name }} - <span class="link">Prowadź</span>
   </div>
+  <div
+    *ngIf="post.vehicleId"
+    class="post-vehicle"
+    (click)="openVehicle($event)">
+
+    <img
+      *ngIf="post.vehicleImageUrl"
+      [src]="post.vehicleImageUrl"
+      [alt]="post.vehicleMark + ' ' + post.vehicleModel">
+
+    <div class="post-vehicle__info">
+      <strong>
+        {{ post.vehicleMark }} TEST{{ post.vehicleModel }}
+      </strong>
+
+      <span>Zobacz pojazd</span>
+    </div>
+  </div>
 </div>

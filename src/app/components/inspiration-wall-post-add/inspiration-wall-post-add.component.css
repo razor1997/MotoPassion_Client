@@ -29,3 +29,157 @@ textarea {
   margin-top: 15px;
   padding: 10px;
 }
+.btn {
+  margin: 0;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  border-radius: 999px;
+  color: #fff;
+  transition: transform 0.1s, box-shadow 0.15s, background 0.15s;
+}
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-select {
+  appearance: none;
+  width: fit-content;
+  min-width: 140px;
+  padding: 8px 34px 8px 16px;
+  border: 1px solid #e1e4ec;
+  border-radius: 999px;
+  background-color: #eef0f5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6475' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px;
+  color: #1a2233;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+
+.form-select:hover {
+  background-color: #e4e7ef;
+  border-color: #d3d7e2;
+}
+
+.form-select:focus {
+  outline: none;
+  border-color: #4f5cf0;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(79, 92, 240, 0.18);
+}
+
+/* Small variant */
+.form-select-sm {
+  min-width: 110px;
+  padding: 6px 30px 6px 14px;
+  font-size: 13px;
+  background-position: right 10px center;
+  background-size: 12px;
+}
+
+.form-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.dropdown {
+  --dd-bg: #eef0f5;
+  --dd-bg-hover: #e4e7ef;
+  --dd-border: #e1e4ec;
+  --dd-text: #1a2233;
+  --dd-muted: #5b6475;
+  --dd-panel: #fff;
+  --dd-accent: #4f5cf0;
+
+  position: relative;
+  width: fit-content;
+}
+
+.dropdown__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 160px;
+  padding: 7px 14px 7px 16px;
+  border: 1px solid var(--dd-border);
+  border-radius: 999px;
+  background: var(--dd-bg);
+  color: var(--dd-text);
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.dropdown__toggle::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6475' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 0.2s;
+}
+
+.dropdown--open .dropdown__toggle::after { transform: rotate(180deg); }
+
+.dropdown__toggle:hover { background: var(--dd-bg-hover); }
+
+.dropdown--open .dropdown__toggle,
+.dropdown__toggle:focus-visible {
+  outline: none;
+  background: var(--dd-panel);
+  border-color: var(--dd-accent);
+  box-shadow: 0 0 0 3px rgba(79, 92, 240, 0.18);
+}
+
+.dropdown__menu {
+  position: absolute;
+  top: calc(100% + 6px);   /* list starts right under the toggle */
+  left: 0;
+  min-width: 100%;
+  max-height: 240px;       /* long vehicle lists scroll */
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--dd-panel);
+  border: 1px solid var(--dd-border);
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(26, 34, 51, 0.12);
+  z-index: 20;
+}
+
+.dropdown__item {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dd-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dropdown__item:hover { background: var(--dd-bg); }
+
+.dropdown__item.is-selected {
+  background: rgba(79, 92, 240, 0.12);
+  color: var(--dd-accent);
+  font-weight: 600;
+}

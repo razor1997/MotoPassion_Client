@@ -2,20 +2,49 @@
 
   <h2>Dodaj inspirację</h2>
 
-  <label class="img-picker">
-    <input type="file" accept="image/*" (change)="onImageSelected($event)">
-    <span>Wybierz zdjęcie</span>
-  </label>
+
 
   <div class="preview" *ngIf="previewImage">
     <img [src]="previewImage">
   </div>
-
+  <label class="img-picker">
+    <input type="file" accept="image/*" (change)="onImageSelected($event)">
+    <span>Wybierz zdjęcie</span>
+  </label>
   <textarea
     [(ngModel)]="description"
     placeholder="Dodaj opis…"
   ></textarea>
 
-  <button (click)="submitPost()">Opublikuj</button>
+  <div class="form-col">
+    <div class="form-row">
+      <label>Pojazd</label>
+    </div>
+    <div class="dropdown" [class.dropdown--open]="isOpen">
+      <button type="button"
+              class="dropdown__toggle"
+              aria-haspopup="listbox"
+              [attr.aria-expanded]="isOpen"
+              (click)="toggle()">
+        <span class="dropdown__label">
+          {{ selectedVehicle ? selectedVehicle.mark + ' ' + selectedVehicle.model : 'Wybierz pojazd' }}
+        </span>
+      </button>
 
+      <ul class="dropdown__menu" role="listbox" *ngIf="isOpen">
+        <li *ngFor="let v of vehicles">
+          <button type="button"
+                  role="option"
+                  class="dropdown__item"
+                  [class.is-selected]="isSelected(v)"
+                  [attr.aria-selected]="isSelected(v)"
+                  (click)="select(v)">
+            {{ v.mark }} {{ v.model }}
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <button class="btn" (click)="submitPost()">Opublikuj</button>
 </div>

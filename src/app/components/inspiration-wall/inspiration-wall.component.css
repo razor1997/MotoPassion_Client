@@ -89,4 +89,34 @@
   flex-direction: column;
   gap: 24px;
 }
+.empty-following {
+  max-width: 520px;
+  margin: 48px auto;
+  padding: 36px 24px;
+  text-align: center;
+  color: #aeb8c7;
+}
 
+.empty-following h3 {
+  margin: 0 0 12px;
+  color: #4f5cf0;
+  font-size: 22px;
+}
+
+.empty-following p {
+  margin: 0 auto 24px;
+  line-height: 1.6;
+}
+
+.empty-following__button {
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #4f5cf0;
+  color: white;
+  cursor: pointer;
+}
+
+.empty-following__button:hover {
+  background: #6571ff;
+}

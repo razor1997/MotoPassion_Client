@@ -19,4 +19,8 @@ export interface CommunityPost {
     lat: number;
     lng: number;
   };
+  vehicleId?: string;
+  vehicleMark?: string;
+  vehicleModel?: string;
+  vehicleImageUrl?: string;
 }

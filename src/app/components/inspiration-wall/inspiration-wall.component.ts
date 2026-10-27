@@ -3,6 +3,7 @@ import {NgFor, NgIf} from '@angular/common';
 import {CommunityPost} from '../../model/community-post';
 import {InspirationWallService} from '../../services/inspiration-wall/inspiration-wall.service';
 import {InpirationWallPostComponent} from '../inpiration-wall-post/inpiration-wall-post.component';
+import { UserSessionService } from '../../services/user-service.service';
 
 type InspirationTab = 'following' | 'discover';
 @Component({
@@ -29,10 +30,39 @@ export class InspirationWallComponent {
   // ];
 
 
-  constructor(private inspirationWallervice: InspirationWallService) {}
+  constructor(private inspirationWallervice: InspirationWallService,
+              private session: UserSessionService) {}
   ngOnInit(): void {
-    this.inspirationWallervice.getPosts().subscribe(posts => {
-      this.posts = posts;
+    this.inspirationWallervice.getPosts().subscribe({
+      next: posts => {
+        this.posts = posts;
+      },
+      error: error => {
+        console.error('Nie udało się pobrać wszystkich postów', error);
+      }
     });
+
+    const currentUserId = this.session.userId;
+
+    if (!currentUserId) {
+      this.followingPosts = [];
+      return;
+    }
+
+    this.inspirationWallervice
+      .getFollowingPosts(currentUserId)
+      .subscribe({
+        next: posts => {
+          this.followingPosts = posts;
+        },
+        error: error => {
+          console.error(
+            'Nie udało się pobrać postów obserwowanych użytkowników',
+            error
+          );
+
+          this.followingPosts = [];
+        }
+      });
   }
 }

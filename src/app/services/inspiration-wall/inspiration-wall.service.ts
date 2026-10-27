@@ -20,6 +20,10 @@ interface PostApiDto {
     avatarUrl: string;
     createdAt: string;
   }[];
+  vehicleId?: string;
+  vehicleMark?: string;
+  vehicleModel?: string;
+  vehicleImageUrl?: string;
 }
 
 @Injectable({
@@ -47,7 +51,11 @@ export class InspirationWallService {
         name: 'Punkt wyprawy',
         lat: post.latitude,
         lng: post.longitude
-      }
+      },
+      vehicleId: post.vehicleId,
+      vehicleMark: post.vehicleMark,
+      vehicleModel: post.vehicleModel,
+      vehicleImageUrl: post.vehicleImageUrl,
     };
   }
 
@@ -71,5 +79,14 @@ export class InspirationWallService {
 
   post(data: FormData): Observable<any> {
     return this.http.post(`${environment.urlAddress}/posts`, data);
+  }
+  getFollowingPosts(userId: string): Observable<CommunityPost[]> {
+    return this.http
+      .get<PostApiDto[]>(
+        `${environment.urlAddress}/posts/following/${userId}`
+      )
+      .pipe(
+        map(posts => posts.map(post => this.mapPost(post)))
+      );
   }
 }
