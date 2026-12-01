@@ -1,10 +1,31 @@
 <div class="vehicle-preview-page" *ngIf="vehicle as v">
   <div class="vehicle-grid">
     <section class="vehicle-card">
-      <div class="vehicle-photo">
-        <img *ngIf="v.imageUrl" class="thumb" [src]="v.imageUrl" alt="photo" (click)="openImage()">
-        <span *ngIf="!v.imageUrl">Foto</span>
-      </div>
+      <section class="vehicle-gallery">
+        <div class="section-title">Galeria pojazdu</div>
+        <div
+          *ngIf="images.length > 0"
+          class="vehicle-gallery__grid">
+
+          <div
+            class="vehicle-gallery__item"
+            *ngFor="let image of images">
+
+            <img
+              [src]="image.imageUrl"
+              alt="Zdjęcie pojazdu"
+              class="vehicle-gallery__image"
+            />
+
+            <span
+              *ngIf="image.isPrimary"
+              class="primary-label">
+      Profilowe
+    </span>
+
+          </div>
+        </div>
+      </section>
 
       <div class="title">
         {{ v.mark }} {{ v.model }}
@@ -16,7 +37,7 @@
         <div><strong>Pojemność:</strong> {{ v.engineCapacity }} L</div>
         <div><strong>Paliwo:</strong> {{ getFuelName(v.fuelType) }}</div>
         <div><strong>Przebieg:</strong> {{ v.mileage ?? '—' }} km</div>
-        <div><strong>Kategoria:</strong> {{ getCategoryName(v.category) }}</div>
+        <div><strong>Kategoria:</strong> {{ getVehicleCategoryName(v.category) }}</div>
       </div>
 
       <div class="actions">
@@ -45,7 +66,7 @@
             <div class="expense-title">{{ expense.title }}</div>
             <div class="expense-meta">
               <span>{{ expense.date | date:'dd.MM.yyyy' }}</span>
-              <span>{{ getCategoryName(expense.category) }}</span>
+              <span>{{ getExpenseCategoryName(expense.category) }}</span>
               <span *ngIf="expense.mileage != null">{{ expense.mileage }} km</span>
             </div>
             <div class="expense-desc" *ngIf="expense.description">

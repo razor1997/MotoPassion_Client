@@ -2,8 +2,10 @@ import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Vehicle, VehicleCreate } from '../../model/vehicle.model';
+import {Vehicle, VehicleCreate, VehicleUpdate} from '../../model/vehicle.model';
 import { VehicleDetailsDto } from '../../model/vehicle-details.model';
+import { VehicleImage } from '../../model/vehicle-image.model';
+
 
 @Injectable({ providedIn: 'root' })
 export class VehicleService {
@@ -20,8 +22,15 @@ export class VehicleService {
     return this.http.post<Vehicle>(this.baseUrl, dto);
   }
 
-  update(id: string, dto: VehicleCreate) {
-    return this.http.put<Vehicle>(`${this.baseUrl}/${id}`, dto);
+  update(
+    id: string,
+    dto: VehicleUpdate,
+    currentUserId: string
+  ): Observable<Vehicle> {
+    return this.http.put<Vehicle>(
+      `${this.baseUrl}/${id}?currentUserId=${encodeURIComponent(currentUserId)}`,
+      dto
+    );
   }
 
   delete(id: string, currentUserId: string) {
@@ -32,11 +41,48 @@ export class VehicleService {
     return this.http.get<Vehicle>(`${this.baseUrl}/${id}`);
   }
 
-  getDetails(id: string, currentUserId?: string): Observable<VehicleDetailsDto> {
-    let url = `${this.baseUrl}/${id}/details`;
-    if (currentUserId) {
-      url += `?currentUserId=${encodeURIComponent(currentUserId)}`;
-    }
-    return this.http.get<VehicleDetailsDto>(url);
+  getDetails(id: string): Observable<VehicleDetailsDto> {
+    return this.http.get<VehicleDetailsDto>(
+      `${environment.urlAddress}/vehicles/${id}/details`
+    );
+  }
+  getImages(vehicleId: string): Observable<VehicleImage[]> {
+    return this.http.get<VehicleImage[]>(
+      `${this.baseUrl}/${vehicleId}/images`
+    );
+  }
+
+  addImage(
+    vehicleId: string,
+    imageUrl: string,
+    currentUserId: string
+  ): Observable<VehicleImage> {
+    return this.http.post<VehicleImage>(
+      `${this.baseUrl}/${vehicleId}/images?currentUserId=${encodeURIComponent(currentUserId)}`,
+      {
+        imageUrl
+      }
+    );
+  }
+
+  setPrimaryImage(
+    vehicleId: string,
+    imageId: string,
+    currentUserId: string
+  ): Observable<void> {
+    return this.http.put<void>(
+      `${this.baseUrl}/${vehicleId}/images/${imageId}/primary?currentUserId=${encodeURIComponent(currentUserId)}`,
+      {}
+    );
+  }
+
+  deleteImage(
+    vehicleId: string,
+    imageId: string,
+    currentUserId: string
+  ): Observable<void> {
+    return this.http.delete<void>(
+      `${this.baseUrl}/${vehicleId}/images/${imageId}?currentUserId=${encodeURIComponent(currentUserId)}`
+    );
   }
 }

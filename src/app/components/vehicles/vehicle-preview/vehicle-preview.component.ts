@@ -10,6 +10,8 @@ import {
   VehicleExpenseHistoryItemDto
 } from '../../../model/vehicle-details.model';
 import {EXPENSE_CATEGORIES} from '../../expenses-maintanance/expenses-utils/expenses-category';
+import { VehicleImage } from '../../../model/vehicle-image.model';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-vehicle-preview',
@@ -26,8 +28,10 @@ export class VehiclePreviewComponent {
   vehicleId: string | null = null;
   details: VehicleDetailsDto | null = null;
   activeImageUrl: string | null = null;
+  images: VehicleImage[] = [];
 
-  protected readonly categories = EXPENSE_CATEGORIES;
+  protected readonly vehicleCategories = categories;
+  protected readonly expenseCategories = EXPENSE_CATEGORIES;
   protected readonly fuelTypes = fuelTypes;
 
   constructor(
@@ -48,28 +52,68 @@ export class VehiclePreviewComponent {
   }
 
   loadDetails(): void {
-    if (!this.vehicleId) {
+    const id = this.vehicleId;
+
+    if (!id) {
       return;
     }
 
-    this.vehicleService.getDetails(this.vehicleId, this.session.userId ?? undefined).subscribe({
-      next: (details) => {
-        this.details = details;
-      },
-      error: (err) => {
-        console.error('Failed to load vehicle details:', err);
-      }
-    });
+    this.vehicleService.getDetails(id)
+      .subscribe({
+        next: (details: VehicleDetailsDto) => {
+          this.details = details;
+          this.loadImages();
+        },
+        error: error => {
+          console.error(
+            'Nie udało się pobrać szczegółów pojazdu:',
+            error
+          );
+        }
+      });
   }
+  loadImages(): void {
+    const id = this.vehicleId;
 
+    if (!id) {
+      return;
+    }
+
+    this.vehicleService.getImages(id)
+      .subscribe({
+        next: images => {
+          this.images = images;
+
+          // Obsługa starego zdjęcia przechowywanego bezpośrednio w Vehicle.ImageUrl
+          const legacyImageUrl = this.vehicle?.imageUrl;
+
+          if (this.images.length === 0 && legacyImageUrl) {
+            this.images = [
+              {
+                id: 'legacy-image',
+                vehicleId: id,
+                imageUrl: legacyImageUrl,
+                isPrimary: true,
+                sortOrder: 0,
+                createdAt: new Date().toISOString()
+              }
+            ];
+          }
+        },
+        error: error => {
+          console.error(
+            'Nie udało się pobrać zdjęć pojazdu:',
+            error
+          );
+        }
+      });
+  }
   back(): void {
     this.router.navigate(['/vehicles/user-list']);
   }
 
-  openImage(): void {
-    if (this.details?.vehicle.imageUrl) {
-      this.activeImageUrl = this.details.vehicle.imageUrl;
-    }
+  openImage(url: string): void {
+    this.activeImageUrl = url;
   }
 
   openFactureImage(url?: string | null): void {
@@ -97,11 +141,6 @@ export class VehiclePreviewComponent {
   get privateData() {
     return this.details?.privateData ?? null;
   }
-
-  getCategoryName(id: number): string {
-    return this.categories.find((c) => c.id === id)?.name ?? 'Inne';
-  }
-
   getFuelName(id: number): string {
     return this.fuelTypes.find((f) => f.id === id)?.name ?? 'Inne';
   }
@@ -127,5 +166,14 @@ export class VehiclePreviewComponent {
         console.error('Nie udało się usunąć pojazdu:', err);
       }
     });
+  }
+  getVehicleCategoryName(id: number): string {
+    return this.vehicleCategories.find(category => category.id === id)?.name
+      ?? 'Inne';
+  }
+
+  getExpenseCategoryName(id: number): string {
+    return this.expenseCategories.find(category => category.id === id)?.name
+      ?? 'Inne';
   }
 }

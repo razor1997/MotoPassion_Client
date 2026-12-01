@@ -7,6 +7,9 @@ import {FormsModule} from '@angular/forms';
 import {categories, fuelTypes} from '../vehicle-utils/vehicle-utils';
 import {FilesService} from '../../../services/files.service';
 import {of, switchMap} from 'rxjs';
+import {UserSessionService} from '../../../services/user-service.service';
+import {VehicleImage} from '../../../model/vehicle-image.model';
+
 
 @Component({
   selector: 'app-vehicle-edit',
@@ -15,6 +18,9 @@ import {of, switchMap} from 'rxjs';
   styleUrl: './vehicle-edit.component.css'
 })
 export class VehicleEditComponent {
+  images: VehicleImage[] = [];
+  selectedVehicleImage: File | null = null;
+  vehicleId!: string;
   id!: string;
   form: VehicleUpdate = {
     userId: '',
@@ -41,48 +47,61 @@ export class VehicleEditComponent {
     private route: ActivatedRoute,
     private router: Router,
     private vehicleService: VehicleService,
-    private filesService: FilesService
+    private filesService: FilesService,
+    private session: UserSessionService
   ) {}
 
   ngOnInit(): void {
-    this.id = this.route.snapshot.paramMap.get('id')!;
-    this.vehicleService.getById(this.id).subscribe({
-      next: (v: Vehicle) => {
-        this.form = {
-          userId: v.userId,
-          category: v.category,
-          mark: v.mark,
-          model: v.model,
-          year: v.year,
-          horsePower: v.horsePower,
-          engineCapacity: v.engineCapacity,
-          fuelType: v.fuelType,
-          mileage: v.mileage,
-          vin: v.vin,
-          imageUrl: v.imageUrl,
-          dateInspection: v.dateInspection? v.dateInspection.split('T')[0] : '',
-          dateInsurance: v.dateInsurance? v.dateInsurance.split('T')[0] : '',
-        };
-      }
-    });
+      this.vehicleId = this.route.snapshot.paramMap.get('id')!;
+      this.id = this.vehicleId;
+
+      this.loadDetails();
+      this.loadImages();
   }
 
   submit(): void {
-    this.saving = true;
-    this.form.dateInspection = `${this.form.dateInspection}T00:00:00`;
-    this.form.dateInsurance = `${this.form.dateInsurance}T00:00:00`;
+    const currentUserId = this.session.userId;
 
+    if (!currentUserId) {
+      console.error('Brak zalogowanego użytkownika.');
+      return;
+    }
+
+    this.saving = true;
+
+    const normalizeDate = (value: string): string => {
+      if (!value) {
+        return value;
+      }
+
+      return value.length === 10
+        ? `${value}T00:00:00`
+        : value;
+    };
 
     const upload$ = this.image
       ? this.filesService.uploadImage(this.image, 1)
-      : of({url: this.form.imageUrl});
+      : of({
+        url: this.form.imageUrl
+      });
 
     upload$
       .pipe(
-        switchMap((result: any) => {
-          console.log(result.url);
-          this.form.imageUrl = result.url;
-          return this.vehicleService.update(this.id, this.form)
+        switchMap((result: { url: string }) => {
+          const dto = {
+            ...this.form,
+            imageUrl: result.url || this.form.imageUrl,
+            dateInspection: normalizeDate(this.form.dateInspection),
+            dateInsurance: normalizeDate(this.form.dateInsurance)
+          };
+
+          console.log('Dane pojazdu:', dto);
+
+          return this.vehicleService.update(
+            this.id,
+            dto,
+            currentUserId
+          );
         })
       )
       .subscribe({
@@ -90,9 +109,11 @@ export class VehicleEditComponent {
           this.saving = false;
           this.router.navigate(['/vehicles/user-list']);
         },
-        error: (err) => {
+        error: err => {
           this.saving = false;
-          console.error(err)
+
+          console.error('Nie udało się zaktualizować pojazdu:', err);
+          console.error('Treść błędu:', err.error);
         }
       });
   }
@@ -110,6 +131,137 @@ export class VehicleEditComponent {
     return value.split('T')[0];
   }
 
+  onVehicleImageSelected(event: Event): void {
+    console.log("testt");
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    console.log(file);
+
+    if (!file || !this.vehicleId || !this.session.userId) {
+      return;
+    }
+
+    this.filesService
+      .uploadImage(file, 1)
+      .pipe(
+        switchMap(result =>
+          this.vehicleService.addImage(
+            this.vehicleId!,
+            result.url,
+            this.session.userId!
+          )
+        )
+      )
+      .subscribe({
+        next: () => {
+          this.loadImages();
+          input.value = '';
+        },
+        error: error => {
+          console.error('Nie udało się dodać zdjęcia:', error);
+        }
+      });
+  }
+  setPrimaryImage(image: VehicleImage): void {
+    if (!this.vehicleId || !this.session.userId) {
+      return;
+    }
+
+    this.vehicleService
+      .setPrimaryImage(
+        this.vehicleId,
+        image.id,
+        this.session.userId
+      )
+      .subscribe({
+        next: () => {
+          this.loadImages();
+          this.loadDetails();
+        },
+        error: error => {
+          console.error(
+            'Nie udało się ustawić zdjęcia profilowego:',
+            error
+          );
+        }
+      });
+  }
+  deleteVehicleImage(image: VehicleImage): void {
+    if (!this.vehicleId || !this.session.userId) {
+      return;
+    }
+
+    if (!confirm('Czy na pewno usunąć to zdjęcie?')) {
+      return;
+    }
+
+    this.vehicleService
+      .deleteImage(
+        this.vehicleId,
+        image.id,
+        this.session.userId
+      )
+      .subscribe({
+        next: () => {
+          this.loadImages();
+          this.loadDetails();
+        },
+        error: error => {
+          console.error('Nie udało się usunąć zdjęcia:', error);
+        }
+      });
+  }
+
+  loadImages(): void {
+    if (!this.vehicleId) {
+      return;
+    }
+
+    this.vehicleService
+      .getImages(this.vehicleId)
+      .subscribe({
+        next: images => {
+          this.images = images;
+
+          const oldImageUrl = this.form.imageUrl;
+          if (
+            this.images.length === 0 &&
+            oldImageUrl
+          ) {
+            this.images = [
+              {
+                id: 'legacy-image',
+                vehicleId: this.vehicleId!,
+                imageUrl: oldImageUrl,
+                isPrimary: true,
+                sortOrder: 0,
+                createdAt: new Date().toISOString()
+              }
+            ];
+          }
+        },
+        error: error => {
+          console.error(
+            'Nie udało się pobrać zdjęć pojazdu:',
+            error
+          );
+        }
+      });
+  }
+  loadDetails(): void {
+    this.vehicleService.getById(this.vehicleId)
+      .subscribe({
+        next: (vehicle: Vehicle) => {
+          this.form.imageUrl = vehicle.imageUrl;
+        },
+        error: error => {
+          console.error(
+            'Nie udało się odświeżyć danych pojazdu:',
+            error
+          );
+        }
+      });
+  }
   protected readonly categories = categories;
   protected readonly fuelTypes = fuelTypes;
 }
