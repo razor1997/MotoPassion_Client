@@ -8,5 +8,5 @@ export interface CommunityUser {
   name: string;
   surname: string;
   baseLocation: string;
-  eventParticipantIds: string[];
+  eventParticipantIds: string[] | null;
 }

@@ -1,0 +1,56 @@
+<div class="fuel-page">
+  <header class="fuel-header">
+    <h2>Ceny paliw</h2>
+    <p>Maksymalne ceny na stacjach w Polsce</p>
+  </header>
+
+  <div class="state-card" *ngIf="loading">Ładowanie...</div>
+
+  <div class="state-card state-card--error" *ngIf="!loading && error">{{ error }}</div>
+
+  <ng-container *ngIf="!loading && !error && current">
+
+    <div class="stale-banner" *ngIf="current.isStale">
+      Ostatnie znane obwieszczenie obowiązuje od {{ current.validFrom | date:'dd.MM.yyyy' }}.
+      Może to oznaczać koniec cen maksymalnych albo problem z pobieraniem danych.
+    </div>
+
+    <div class="meta-row">
+      <span class="chip chip--accent">Cena maksymalna</span>
+      <span class="chip">Obowiązuje od {{ current.validFrom | date:'dd.MM.yyyy' }}</span>
+      <a class="chip chip--link" [href]="current.sourceUrl" target="_blank" rel="noopener">
+        Obwieszczenie (PDF)
+      </a>
+    </div>
+
+    <div class="fuel-grid">
+      <article class="fuel-card" *ngFor="let card of cards; trackBy: trackByFuel">
+        <div class="fuel-card__top">
+          <span class="icon icon--fuel"></span>
+          <span class="fuel-card__label">{{ card.price.label }}</span>
+          <span class="fuel-card__code">{{ shortCode(card.price.fuel) }}</span>
+        </div>
+
+        <div class="fuel-card__price">
+          <span class="fuel-card__value">{{ card.price.grossPerLiter | number:'1.2-2':'pl' }}</span>
+          <span class="fuel-card__unit">zł / l</span>
+        </div>
+
+        <div class="fuel-card__delta" *ngIf="card.delta !== null"
+             [ngClass]="'fuel-card__delta--' + trend(card.delta)">
+          {{ deltaLabel(card.delta) }}
+          <span class="fuel-card__delta-hint" *ngIf="card.delta !== 0">vs poprzednie obwieszczenie</span>
+        </div>
+
+        <div class="fuel-card__net">
+          Netto: {{ card.price.netPerLiter | number:'1.2-2':'pl' }} zł / l
+        </div>
+      </article>
+    </div>
+
+    <p class="fuel-note">
+      Podane ceny są cenami maksymalnymi z VAT, ustalanymi przez Ministra Energii.
+      Cena na konkretnej stacji może być niższa. Obwieszczenie nie obejmuje LPG.
+    </p>
+  </ng-container>
+</div>

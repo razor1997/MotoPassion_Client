@@ -24,7 +24,7 @@ export class AuthService {
 
   }
   refreshToken(): Observable<any> {
-    return this.https.post('/auth/refresh', {
+    return this.https.post(`${environment.urlAddress}/auth/refresh`, {
       refreshToken: localStorage.getItem('refreshToken')
     });
   }

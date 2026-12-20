@@ -18,6 +18,7 @@ import {ProfileSettingsComponent} from './profile/profile-settings/profile-setti
 import {ProfilePreferencesComponent} from './profile/profile-preferences/profile-preferences.component';
 import {UserCardComponent} from './components/user-card/user-card.component';
 import {AuthInterceptor} from './interceptors/auth.interceptor';
+import {FuelPricesComponent} from './components/fuel-prices/fuel-prices/fuel-prices.component';
 
 
 @NgModule({
@@ -39,7 +40,8 @@ import {AuthInterceptor} from './interceptors/auth.interceptor';
     ProfileEditComponent,
     ProfileSettingsComponent,
     ProfilePreferencesComponent,
-    UserCardComponent
+    UserCardComponent,
+    FuelPricesComponent,
   ],
   providers: [AuthService,
     provideHttpClient(),

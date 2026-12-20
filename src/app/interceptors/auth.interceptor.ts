@@ -1,41 +1,27 @@
 import { Injectable } from '@angular/core';
-import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import {UserSessionService} from '../services/user-service.service';
-
-import { catchError, switchMap, throwError } from 'rxjs';
-import {AuthService} from '../services/auth.service';
+import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { Observable, catchError, throwError } from 'rxjs';
+import { UserSessionService } from '../services/user-service.service';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
 
-  constructor(private session: UserSessionService, private authService: AuthService) {
-  }
+  constructor(private session: UserSessionService, private router: Router) {}
 
-  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-
+  intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     const token = this.session.token;
-    const clonedReq = token
-      ? req.clone({setHeaders: {Authorization: `Bearer ${token}`}})
+    const authReq = token
+      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
       : req;
 
-    return next.handle(clonedReq).pipe(
-      catchError(err => {
-
-        if (err.status === 401 && !this.session.isTokenExpired()) {
-          return this.authService.refreshToken().pipe(
-            switchMap((resp: any) => {
-              this.session.setToken(resp.token);
-
-              const retryReq = req.clone({
-                setHeaders: {Authorization: `Bearer ${resp.token}`}
-              });
-
-              return next.handle(retryReq);
-            })
-          );
+    return next.handle(authReq).pipe(
+      catchError((err: HttpErrorResponse) => {
+        // 401 z /auth/login (złe hasło) obsługuje formularz logowania - nie wylogowujemy
+        if (err.status === 401 && !req.url.includes('/auth/')) {
+          this.session.logout();
+          this.router.navigate(['/login']);
         }
-
         return throwError(() => err);
       })
     );

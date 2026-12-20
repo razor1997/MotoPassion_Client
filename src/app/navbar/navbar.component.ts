@@ -66,6 +66,11 @@ export class NavbarComponent implements OnInit {
       return;
     }
 
+    if (url.startsWith('/fuelPrices')) {
+      this.selectedSite = 'fuelPrices';
+      return;
+    }
+
     this.selectedSite = '';
   }
 

@@ -32,6 +32,7 @@ import {VehiclesBrowseComponent} from './components/vehicles/vehicles-browse/veh
 import {ExpenseDetailsComponent} from './components/expenses-maintanance/expense-details/expense-details.component';
 import {ExpenseEditComponent} from './components/expenses-maintanance/expense-edit/expense-edit.component';
 import { InspirationDetailsComponent } from './components/inspiration-details/inspiration-details.component';
+import {FuelPricesComponent} from './components/fuel-prices/fuel-prices/fuel-prices.component';
 export const routes: Routes = [
   { path: '', component: HomeComponent, canActivate: [AuthGuard] },  // Strona startowa
   { path: 'posts', component: PostsComponent },
@@ -56,6 +57,7 @@ export const routes: Routes = [
   { path: 'vehicles/browse-list', component: VehiclesBrowseComponent },
   { path: 'event/details/:id', component: EventDetailsComponent },
   { path: 'inspiration/:id', component: InspirationDetailsComponent },
+  { path: 'fuelPrices', component: FuelPricesComponent },
   {
     path: 'admin/panel',
     component: AdminPanelComponent,
